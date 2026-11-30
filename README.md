@@ -1034,6 +1034,8 @@ echo "Exam 3 reset to pristine."
 # Tear down
 for vm in rhel10-alpha rhel10-bravo; do
   sudo virsh destroy "${vm}" 2>/dev/null || true
+  # Eject the DVD first: --remove-all-storage deletes every file the domain uses, the shared ISO included
+  sudo virsh change-media "${vm}" sda --eject --config 2>/dev/null || true
   sudo virsh undefine "${vm}" --remove-all-storage --snapshots-metadata 2>/dev/null || true
 done
 
@@ -1053,6 +1055,8 @@ sudo virt-clone --original rhel10-golden --name rhel10-bravo \
 # Tear down
 for vm in rhel10-charlie rhel10-delta; do
   sudo virsh destroy "${vm}" 2>/dev/null || true
+  # Eject the DVD first: --remove-all-storage deletes every file the domain uses, the shared ISO included
+  sudo virsh change-media "${vm}" sda --eject --config 2>/dev/null || true
   sudo virsh undefine "${vm}" --remove-all-storage --snapshots-metadata 2>/dev/null || true
 done
 
@@ -1073,6 +1077,8 @@ sudo virt-clone --original rhel10-golden --name rhel10-delta \
 # Tear down
 for vm in rhel10-echo rhel10-foxtrot; do
   sudo virsh destroy "${vm}" 2>/dev/null || true
+  # Eject the DVD first: --remove-all-storage deletes every file the domain uses, the shared ISO included
+  sudo virsh change-media "${vm}" sda --eject --config 2>/dev/null || true
   sudo virsh undefine "${vm}" --remove-all-storage --snapshots-metadata 2>/dev/null || true
 done
 
@@ -1146,6 +1152,8 @@ check_golden_network() {
 teardown() {
   for vm in "$@"; do
     sudo virsh destroy "${vm}" 2>/dev/null || true
+    # Eject the DVD first: --remove-all-storage deletes every file the domain uses, the shared ISO included
+    sudo virsh change-media "${vm}" sda --eject --config 2>/dev/null || true
     sudo virsh undefine "${vm}" --remove-all-storage --snapshots-metadata 2>/dev/null || true
   done
 }
@@ -1306,6 +1314,7 @@ echo "==   SSH:     ssh student@<ip>           (key-based; find the IP with: sud
 | Kickstart install hangs /`%packages` fails with "cannot find repo"                  | Used the**Boot ISO** with a kickstart — Boot ISO has no packages. Use the **DVD ISO** (`--location …-dvd.iso`) or switch to Path A                                                                                                                                                                                                                         |
 | Path A: "Error setting up base repository"                                            | Boot ISO can't reach packages — register via*Connect to Red Hat* or set a valid network Installation Source                                                                                                                                                                                                                                                             |
 | `subscription-manager register` / `ping` fails "Network is unreachable" on golden | `virt-sysprep`'s `dhcp-client-state` cleanup left the interface without a lease on this boot — check `ip a`, then `sudo nmcli device connect <iface>`. If that fails, confirm the host's `default` libvirt network is active (`sudo virsh net-list --all`)                                                                                                    |
+| DVD ISO vanished from `/home/libvirt/iso`; rebuild fails with `Cannot access storage file '...-dvd.iso'` | An older teardown ran `virsh undefine --remove-all-storage` while the DVD was still inserted, which deletes the ISO too. The teardown now ejects `sda` first. Re-download the DVD (Phase 2.5) and re-run the rebuild |
 | Orphaned`.qcow2` files remain after `virsh undefine --remove-all-storage`         | Domain's disk didn't follow the`rhel10-{host}` naming convention (e.g. an old `rhhost-*` file) — confirm no domain references it (`sudo virsh dumpxml <domain> \| grep qcow2`), then `sudo virsh vol-delete --pool homepool <file>`                                                                                                                                |
 
 ---

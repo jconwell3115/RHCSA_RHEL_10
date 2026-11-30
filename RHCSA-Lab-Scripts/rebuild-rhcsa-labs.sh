@@ -44,6 +44,8 @@ check_golden_network() {
 teardown() {
   for vm in "$@"; do
     sudo virsh destroy "${vm}" 2>/dev/null || true
+    # Eject the DVD first: --remove-all-storage deletes every file the domain uses, the shared ISO included
+    sudo virsh change-media "${vm}" sda --eject --config 2>/dev/null || true
     sudo virsh undefine "${vm}" --remove-all-storage --snapshots-metadata 2>/dev/null || true
   done
 }

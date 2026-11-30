@@ -7,6 +7,12 @@
 # rhel-iso-download.sh — pull a Red Hat ISO by checksum via the Red Hat API
 # Token comes from the RH_OFFLINE_TOKEN env var; checksum is passed at runtime.
 #
+# Get the offline token: log in at https://access.redhat.com/management/api
+#   and click "Generate token" (free Red Hat Developer account works). Copy it once;
+#   the page will not show it again. It expires after 30 days of no use.
+# Get the DVD checksum: https://developers.redhat.com/products/rhel/download
+#   (SHA-256 shown next to the "DVD iso" link for the release you want).
+#
 # Usage:
 #   export RH_OFFLINE_TOKEN='eyJhbGciOi...'      # set once per shell/session
 #   ./rhel-iso-download.sh <sha256-checksum> [dest-dir]
@@ -19,7 +25,7 @@ set -euo pipefail
 # --- args & env -------------------------------------------------------------
 checksum="${1:?Usage: $0 <sha256-checksum> [dest-dir]}"
 dest="${2:-/home/libvirt/iso}"
-: "${RH_OFFLINE_TOKEN:?Set RH_OFFLINE_TOKEN env var with your Red Hat offline token}"
+: "${RH_OFFLINE_TOKEN:?Set RH_OFFLINE_TOKEN to your Red Hat offline token. Generate one at https://access.redhat.com/management/api}"
 
 # Basic sanity check: SHA-256 is 64 hex chars
 if [[ ! "$checksum" =~ ^[0-9a-fA-F]{64}$ ]]; then
