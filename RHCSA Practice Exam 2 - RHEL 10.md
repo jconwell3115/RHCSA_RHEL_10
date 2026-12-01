@@ -1197,7 +1197,7 @@ charlie, as root. The task wants **root's** key, so switch to a root shell for t
 
 ```bash
 sudo -i                                                   # root login shell; ~ is now /root
-ssh-keygen -t ecdsa ~/.ssh/id_ecdsa       # nistp521 = ecdsa with 521 bits
+ssh-keygen -t ecdsa -f ~/.ssh/id_ecdsa -N ''              # -N '' = no passphrase; default size is 256 bits (-b 521 for nistp521)
 ssh-copy-id -i ~/.ssh/id_ecdsa.pub root@delta             # needs delta root pw login to still work
 ssh root@delta hostname                                   # no password prompt
 exit                                                      # back to your own user

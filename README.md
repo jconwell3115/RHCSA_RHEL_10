@@ -29,7 +29,7 @@ note: Golden image build lives here; RHCA lab guide references it downstream.
 | Extra disks       | alpha +10G; bravo +10G, +5G                                | charlie +8G, +6G, +4G; delta +8G                              | echo +8G, +6G; foxtrot +8G                                                                            |
 | Local repo source | DVD ISO attached to`alpha` and `bravo` as `/dev/sr0` | DVD ISO attached to `charlie` and `delta` as `/dev/sr0` | DVD ISO attached to `echo` and `foxtrot` as `/dev/sr0`                                          |
 | Tasks             | 35                                                         | 35                                                            | 35 (gap-fill: covers objectives Exams 1–2 didn't touch)                                              |
-| Time limit        | 2.5 hrs                                                    | 2.5 hrs                                                       | **4 hrs** (or two sittings)                                                                     |
+| Time limit        | 3 hrs                                                      | 3 hrs                                                         | **4 hrs** (or two sittings)                                                                     |
 | Pass mark         | 25 / 35                                                    | 25 / 35                                                       | 25 / 35                                                                                               |
 
 ---
@@ -1103,7 +1103,7 @@ For rebuilding everything from scratch after a golden-image update:
 
 > Also shipped as `RHCSA-Lab-Scripts/rebuild-rhcsa-labs.sh`. It finds its sibling scripts (`add-disk.sh`, `vm-serial-console.sh`, `ex3-seed-echo.sh`) beside itself, so no `RHCSA_SCRIPTS` is needed. Run it as your normal user, not with `sudo`: it calls `sudo` itself, and it needs your SSH key pair (`~/.ssh/id_ed25519`, or set `SSH_PUBKEY=/path/to/key.pub`).
 
-> **Fully unattended, all three exams.** Exam 1/2 pre-conditions and foxtrot's broken `fstab` + scrambled root are set offline with `virt-customize`. Echo's Exam 3 seeding (`labdata.service`, the httpd SELinux violations) needs `dnf`, so the script boots echo, waits for SSH, pipes `ex3-seed-echo.sh` into `sudo bash`, and powers it off before the snapshot. Packages come from the attached DVD through a temporary repo, so no subscription is needed and no `.repo` file is left behind for Task 17.
+> **Fully unattended, all three exams.** Exam 1/2 pre-conditions and foxtrot's broken `fstab` + scrambled root are set offline with `virt-customize`. Echo's Exam 3 seeding (`labdata.service`, the httpd SELinux violations) needs `dnf`, so the script boots echo, waits for SSH, pipes `ex3-seed-echo.sh` into `sudo bash`, and powers it off before the snapshot. Packages come from the attached DVD through a temporary repo, so no subscription is needed and no `.repo` file is left behind for Task 10.
 
 ```bash
 #!/usr/bin/env bash
