@@ -25,7 +25,7 @@ note: Golden image build lives here; RHCA lab guide references it downstream.
 | Subnet            | `192.168.100.0/24`                                       | `10.20.30.0/24`                                             | `172.16.40.0/24`                                                                                    |
 | Node IPs          | alpha`.10`, bravo `.20`                                | charlie`.11`, delta `.12`                                 | echo`.21`, foxtrot `.22` (also has IPv6 `fd10::/64`)                                            |
 | Break-in target   | bravo (init=/bin/bash method)                              | charlie (init=/bin/bash method)                               | foxtrot (broken fstab + scrambled root, Task 1)                                                       |
-| Special boot      | none                                                       | delta boots to`rescue.target`                               | none — but echo has a pre-broken`labdata.service` (Task 4) and seeded SELinux violations (Task 33) |
+| Special boot      | none                                                       | delta boots to`rescue.target`                               | none — but echo has a pre-broken`labdata.service` (Task 21) and seeded SELinux violations (Task 29) |
 | Extra disks       | alpha +10G; bravo +10G, +5G                                | charlie +8G, +6G, +4G; delta +8G                              | echo +8G, +6G; foxtrot +8G                                                                            |
 | Local repo source | DVD ISO attached to`alpha` and `bravo` as `/dev/sr0` | DVD ISO attached to `charlie` and `delta` as `/dev/sr0` | DVD ISO attached to `echo` and `foxtrot` as `/dev/sr0`                                          |
 | Tasks             | 35                                                         | 35                                                            | 35 (gap-fill: covers objectives Exams 1–2 didn't touch)                                              |
@@ -397,7 +397,7 @@ done
 sudo virsh net-list --all
 ```
 
-> Static IPs are assigned as exam tasks (Task 4 in Exams 1–2, Task 15 in Exam 3). DHCP here is only for initial console access before you complete the networking task. Exam 3's `rhcsa-net3` is IPv4-only at the libvirt level — the IPv6 addressing (`fd10::/64`) is configured manually inside the guests as part of the task itself, same as the static IPv4.
+> Static IPs are assigned as exam tasks (Task 4 in all three exams). DHCP here is only for initial console access before you complete the networking task. Exam 3's `rhcsa-net3` is IPv4-only at the libvirt level — the IPv6 addressing (`fd10::/64`) is configured manually inside the guests as part of the task itself, same as the static IPv4.
 
 ---
 
@@ -432,7 +432,7 @@ echo "Attached. Inside the VM it appears as /dev/${DEV}."
 
 ## 💿 PHASE 2.5 — Stage the RHEL 10 DVD ISO (Repository Tasks / Task 13)
 
-> **Why:** Task 13 in Exams 1–2 (Task 17 in Exam 3) builds a **local YUM/DNF repo from the RHEL 10 installation ISO**. The lightweight **Boot ISO** used to build the golden image in Phase 0 does **not** contain the `BaseOS`/`AppStream` package trees — only the full **DVD ISO** does. This phase downloads the DVD ISO once (headless, CLI-only) and attaches it to the relevant exam VM as a virtual CD-ROM (`/dev/sr0`), matching how the real EX200 presents install media.
+> **Why:** Task 13 in Exams 1–2 (Task 10 in Exam 3) builds a **local YUM/DNF repo from the RHEL 10 installation ISO**. The lightweight **Boot ISO** used to build the golden image in Phase 0 does **not** contain the `BaseOS`/`AppStream` package trees — only the full **DVD ISO** does. This phase downloads the DVD ISO once (headless, CLI-only) and attaches it to the relevant exam VM as a virtual CD-ROM (`/dev/sr0`), matching how the real EX200 presents install media.
 > **One-time cost:** ~8 GB download. Do it once; it lives in the ISO pool and is reused on every retake.
 > **Note:** If building the golden image via Path B (headless kickstart), run this phase first; the DVD ISO it downloads is reused by both Phase 0.4-B and Task 13."
 
@@ -750,7 +750,7 @@ sudo "$RHCSA_SCRIPTS/add-disk.sh" rhel10-echo    vdc 6
 sudo "$RHCSA_SCRIPTS/add-disk.sh" rhel10-foxtrot vdb 8
 ```
 
-> Unlike Exams 1–2, Exam 3 tasks reference `/dev/vdX` (Task 20's `fdisk` work, Task 21's LVM shrink, Task 22's swap replacement, Task 23–24's mounts) — `add-disk.sh` already attaches with `--targetbus virtio`, so this is automatic.
+> Unlike Exams 1–2, Exam 3 tasks reference `/dev/vdX` (Task 14's `fdisk` work, Task 15's LVM shrink, Task 16's swap replacement, Task 17–18's mounts) — `add-disk.sh` already attaches with `--targetbus virtio`, so this is automatic.
 
 ### 5.5 — Attach the DVD ISO to echo and foxtrot (local repo source)
 
@@ -761,7 +761,7 @@ for vm in rhel10-echo rhel10-foxtrot; do
 done
 ```
 
-> Appears as `/dev/sr0` inside each VM. Task 17 builds the repo on echo. Foxtrot needs the same repo for Task 25 (`nfs-utils`). Attach it **before** seeding, because 5.5b installs echo's packages from it, and before the 5.6 snapshot so `exam3-ready` keeps the media across reverts.
+> Appears as `/dev/sr0` inside each VM. Task 10 builds the repo on echo. Foxtrot needs the same repo for Task 19 (`nfs-utils`). Attach it **before** seeding, because 5.5b installs echo's packages from it, and before the 5.6 snapshot so `exam3-ready` keeps the media across reverts.
 
 ### 5.5b — Seed the broken conditions (do this BEFORE the exam-ready snapshot)
 
@@ -775,7 +775,7 @@ sudo virt-customize -d rhel10-foxtrot \
   --root-password "password:$(openssl rand -base64 24)"
 ```
 
-**On `rhel10-echo`, break a service (Task 4) and seed SELinux violations (Task 33).** This needs `dnf`, so boot echo and run `ex3-seed-echo.sh` over SSH. The script installs httpd from the DVD through a temporary repo, so it needs no subscription and leaves no `.repo` file behind for Task 17:
+**On `rhel10-echo`, break a service (Task 21) and seed SELinux violations (Task 29).** This needs `dnf`, so boot echo and run `ex3-seed-echo.sh` over SSH. The script installs httpd from the DVD through a temporary repo, so it needs no subscription and leaves no `.repo` file behind for Task 10:
 
 ```bash
 sudo virsh start rhel10-echo

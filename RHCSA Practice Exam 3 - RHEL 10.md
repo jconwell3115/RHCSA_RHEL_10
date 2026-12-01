@@ -15,7 +15,7 @@ note: Answer key is at the BOTTOM of this file. Do not scroll past the Grading C
 
 > **🧭 Read every task before you start.** Network and repo setup are prerequisites for several later tasks, so plan your order before touching a VM — the task numbers are not a dependency order.
 
-> **⏱️ This is a 4-hour paper, not a 2.5-hour one.** Tasks 7, 9, 10 and 27 each have six or seven sub-answers to capture, and Tasks 1, 4 and 33 are open-ended diagnosis with no hint of the cause. Splitting into two timed sittings (Sections 1–6, then 7–11) is the better drill. **Do not read a timer overrun here as "not ready"** — the real EX200 presents far fewer, larger tasks.
+> **⏱️ This is a 4-hour paper, not a 2.5-hour one.** Tasks 22, 32, 34 and 35 each have six or seven sub-answers to capture, and Tasks 1, 21 and 29 are open-ended diagnosis with no hint of the cause. Splitting into two timed sittings (Sections 1–6, then 7–11) is the better drill. **Do not read a timer overrun here as "not ready"** — the real EX200 presents far fewer, larger tasks.
 >
 > **First cold run: expect 15–20 / 35.** Twenty-six of these tasks cover objectives or scenarios Exams 1 and 2 never touched. A low first score is the diagnostic working, not a failure.
 
@@ -57,7 +57,7 @@ Build and seed both VMs with [README.md](README.md): Phase 1 for `rhcsa-net3`, P
 3. All configuration must survive a reboot unless the task says otherwise.
 4. Where a task says "record the answer in `<file>`", the grader checks that file — the command alone isn't credit.
 5. Budget ~4 minutes per task. Flag anything over 8 minutes and come back.
-6. **Configure repositories first.** Nothing installs until Task 17 is done, and many earlier tasks need packages. Once foxtrot is recovered (Task 1), do Task 17 on echo before the rest, then set up the same repo on foxtrot (the DVD is attached to both as `/dev/sr0`). On the real EX200, do the repo task first too, whatever its number.
+6. **Configure repositories first.** Nothing installs until Task 10 is done, and many earlier tasks need packages. Once foxtrot is recovered (Task 1), do Task 10 on echo before the rest, then set up the same repo on foxtrot (the DVD is attached to both as `/dev/sr0`). On the real EX200, do the repo task first too, whatever its number.
 7. **Work from a root shell.** Run `sudo -i` as soon as you log in to each host, and stay there unless a task names another user. The answer key's redirects to `/root/` depend on this, because the shell opens the target file before `sudo` runs.
 
 ---
@@ -66,7 +66,7 @@ Build and seed both VMs with [README.md](README.md): Phase 1 for `rhcsa-net3`, P
 
 ---
 
-### SECTION 1: Boot Failure, Recovery & Service Diagnosis
+### SECTION 1: System Recovery & Boot Management
 
 ---
 
@@ -107,156 +107,11 @@ Do **not** hand-edit `/etc/default/grub` for this task.
 
 ---
 
-**Task 4 — Diagnose and Repair a Failed Service** *(echo)*
-
-A service named `labdata.service` is enabled but fails to start.
-
-1. Determine that it failed and capture the reason — save the diagnostic output to `/root/labdata_diag.txt`
-2. Identify the specific missing dependency causing the failure
-3. Create the missing component so the service starts successfully. It must run continuously and write the current date to `/var/log/labdata.log` once per minute
-4. Ensure the service is running and starts automatically at boot
-5. Confirm it is active after a reboot
+### SECTION 2: Networking & Hostname
 
 ---
 
-**Task 5 — Override a Unit With a systemd Drop-In** *(echo)*
-
-Without editing the vendor-supplied unit file, override `sshd.service`:
-
-1. Add a drop-in so `sshd` restarts automatically 30 seconds after any failure
-2. Add a custom `Description` of `SSH Daemon (lab-tuned)`
-3. Verify the override is being read and identify the exact path of the file you created
-4. Record the output of `systemctl show sshd.service -p Restart -p RestartUSec -p Description` into `/root/sshd_override.txt`
-5. Demonstrate how you would discard all overrides for a unit (document the command in the same file — do **not** actually run it)
-
----
-
-### SECTION 2: Essential Tools
-
-> Exams 1 and 2 touch these objectives only lightly, mainly in Exam 1 T35 and Exam 2 T35. This section drills them in depth.
-
----
-
-**Task 6 — Input/Output Redirection** *(echo)*
-
-Working in your home directory:
-
-1. Run `ls /etc /nonexistent` so that **stdout only** goes to `~/redir_out.txt` and **stderr only** goes to `~/redir_err.txt`
-2. Run the same command so that stdout **and** stderr both land in `~/redir_both.txt` in a single file
-3. Append the current date to `~/redir_out.txt` without truncating it
-4. Run `df -h` so the output is written to `~/df_report.txt` **and** displayed on your terminal at the same time
-5. Run `find /etc -name '*.conf'` discarding all error messages but keeping the results in `~/conf_list.txt`
-6. Use a here-document to create `~/notes.txt` containing three lines of your choice
-
----
-
-**Task 7 — grep and Regular Expressions** *(echo)*
-
-Save each answer to the file named in brackets:
-
-1. Every line in `/etc/passwd` for a user with a UID of exactly four digits `[/root/g1.txt]`
-2. Every line in `/etc/ssh/sshd_config` that is **not** a comment and **not** blank `[/root/g2.txt]`
-3. A count (number only) of how many users use `/sbin/nologin` as their shell `[/root/g3.txt]`
-4. Every IPv4 address appearing anywhere in `/var/log/`, listed once each, printing **only the address** and not the whole line `[/root/g4.txt]`
-5. Every line in `/etc/services` beginning with `http` followed by any character other than `s` `[/root/g5.txt]`
-6. All files under `/etc` containing the case-insensitive string `selinux`, showing filename and line number `[/root/g6.txt]`
-
----
-
-**Task 8 — Locating Files With `find`** *(echo)*
-
-Save results to the indicated files:
-
-1. All files under `/var` larger than 5 MB `[/root/f1.txt]`
-2. All files under `/etc` modified in the last 7 days `[/root/f2.txt]`
-3. All files anywhere under `/home` and `/srv` owned by user `emma` (create `emma` if needed) `[/root/f3.txt]`
-4. All directories under `/etc` with permissions exactly `0700` `[/root/f4.txt]`
-5. All `*.log` files under `/var/log` older than 3 days, copied — not moved — into `/root/oldlogs/` in a **single** `find` command
-6. All empty files under `/tmp`, deleted in a single command
-
----
-
-**Task 9 — Archives and Compression** *(echo)*
-
-1. Create a **gzip**-compressed tar archive of `/etc/ssh` at `/root/ssh_backup.tar.gz`
-2. Create a **bzip2**-compressed tar archive of the same directory at `/root/ssh_backup.tar.bz2`
-3. Compare the two file sizes and record which is smaller in `/root/compression.txt`
-4. List the contents of the gzip archive **without extracting it**, saving the listing to `/root/archive_list.txt`
-5. Extract **only** `etc/ssh/sshd_config` from the gzip archive into `/root/restore/`
-6. Create an archive of `/var/log` at `/root/logs.tar.gz` that **excludes** everything under `/var/log/journal`
-7. Extract `/root/ssh_backup.tar.bz2` into `/root/restore_full/`, preserving permissions
-
----
-
-**Task 10 — Use the System Documentation** *(echo)*
-
-No internet. Answer each using only on-system documentation, writing answers into `/root/docs_answers.txt` (one numbered line each):
-
-1. Which manual **section** documents the `passwd` **file format** (as opposed to the command)?
-2. Search all man pages for ones whose description mentions "partition table" — list the command names
-3. What `journalctl` option limits output to the current boot? Cite the man page you found it in
-4. Name any file under `/usr/share/doc/` that documents `chrony`, giving its full path
-5. Using `info`, name the top-level node listing for the `coreutils` documentation
-6. Which config file does `man 5 fstab` say is described, and what is the **sixth** field used for?
-
----
-
-### SECTION 3: Users, Groups & Permissions
-
----
-
-**Task 11 — Users With a Customized Skeleton** *(echo)*
-
-1. Add a file `/etc/skel/lab_welcome.txt` containing `Welcome to the EX200 lab` and a directory `/etc/skel/projects/`
-2. Create group `research` with GID `7000`
-3. Create users `emma` (UID 3100) and `noah` (UID 3101), both with primary group `research`
-4. Confirm both received the skeleton content in their home directories
-5. Create user `oscar` (UID 3102) whose home directory is `/opt/oscar` and confirm the skeleton content was placed there too
-6. Move `noah`'s home directory to `/srv/homes/noah` **with its existing contents**, and verify `noah` can still log in and lands there
-
----
-
-**Task 12 — sudo Defaults and Logging** *(echo)*
-
-Create `/etc/sudoers.d/lab3_defaults`:
-
-1. The `research` group may run all commands, with a password
-2. Set a `Defaults` entry so sudo credentials are cached for `0` minutes (password every time) for the `research` group
-3. Set a `Defaults` entry logging all sudo activity to `/var/log/sudo_lab.log`
-4. Set a `Defaults` entry adding `/usr/local/lab/bin` to sudo's `secure_path`
-5. Validate the file syntax before it takes effect, and verify with `sudo -l -U emma`
-
----
-
-**Task 13 — ACL Masks and Default Inheritance** *(echo)*
-
-Create `/srv/shared/data`, owned by `emma:research`, mode `2770`:
-
-1. Grant `noah` `rwx` via an access ACL **and** a default ACL
-2. Grant group `wheel` `r-x` via an access ACL **and** a default ACL
-3. Set the ACL **mask** to `r-x` and record — in `/root/acl_effective.txt` — what `noah`'s *effective* permissions become and why
-4. Create a file inside as `emma` and show the default ACL was inherited
-5. Restore the mask to `rwx` and confirm `noah`'s effective permissions change back
-
----
-
-**Task 14 — SELinux Contexts: `cp` vs `mv`** *(echo)*
-
-1. Create `/root/site_index.html` containing `Context Test`
-2. Record its SELinux context in `/root/context_report.txt`
-3. **Copy** it to `/var/www/html/copied.html`; record the resulting context
-4. **Move** a second identical file to `/var/www/html/moved.html`; record the resulting context
-5. Explain in the same report which operation produced the wrong context for httpd and why
-6. Fix the incorrect file using the policy-driven tool (not `chcon`)
-7. Copy a third file to `/var/www/html/preserved.html` in a way that **deliberately keeps** the source context, and note the option used
-
----
-
-### SECTION 4: Networking
-
----
-
-**Task 15 — Two Connection Profiles and Resolution Order** *(both)*
+**Task 4 — Two Connection Profiles and Resolution Order** *(both)*
 
 1. On `echo`, configure the primary connection as a profile named `lab3-static` with the IPv4 address, **IPv6 address**, gateway, and DNS from the environment table; it must autoconnect at boot
 2. On `echo`, create a **second** profile named `lab3-dhcp` on the same interface set to DHCP for IPv4 and automatic for IPv6, with autoconnect **disabled**
@@ -268,9 +123,9 @@ Create `/srv/shared/data`, owned by `emma:research`, mode `2770`:
 
 ---
 
-**Task 16 — Firewalld Port Forwarding and Masquerade** *(echo)*
+**Task 5 — Firewalld Port Forwarding and Masquerade** *(echo)*
 
-> **Do Task 33 first.** `httpd` can't start on `echo` until that task is finished.
+> **Do Task 29 first.** `httpd` can't start on `echo` until that task is finished.
 
 1. Ensure `httpd` is installed, enabled, and serving on port `80`
 2. In the default zone, permanently forward incoming TCP port `8888` to local port `80`
@@ -281,11 +136,66 @@ Create `/srv/shared/data`, owned by `emma:research`, mode `2770`:
 
 ---
 
+### SECTION 3: Users, Groups & Permissions
+
+---
+
+**Task 6 — Users With a Customized Skeleton** *(echo)*
+
+1. Add a file `/etc/skel/lab_welcome.txt` containing `Welcome to the EX200 lab` and a directory `/etc/skel/projects/`
+2. Create group `research` with GID `7000`
+3. Create users `emma` (UID 3100) and `noah` (UID 3101), both with primary group `research`
+4. Confirm both received the skeleton content in their home directories
+5. Create user `oscar` (UID 3102) whose home directory is `/opt/oscar` and confirm the skeleton content was placed there too
+6. Move `noah`'s home directory to `/srv/homes/noah` **with its existing contents**, and verify `noah` can still log in and lands there
+
+---
+
+**Task 7 — sudo Defaults and Logging** *(echo)*
+
+Create `/etc/sudoers.d/lab3_defaults`:
+
+1. The `research` group may run all commands, with a password
+2. Set a `Defaults` entry so sudo credentials are cached for `0` minutes (password every time) for the `research` group
+3. Set a `Defaults` entry logging all sudo activity to `/var/log/sudo_lab.log`
+4. Set a `Defaults` entry adding `/usr/local/lab/bin` to sudo's `secure_path`
+5. Validate the file syntax before it takes effect, and verify with `sudo -l -U emma`
+
+---
+
+**Task 8 — ACL Masks and Default Inheritance** *(echo)*
+
+Create `/srv/shared/data`, owned by `emma:research`, mode `2770`:
+
+1. Grant `noah` `rwx` via an access ACL **and** a default ACL
+2. Grant group `wheel` `r-x` via an access ACL **and** a default ACL
+3. Set the ACL **mask** to `r-x` and record — in `/root/acl_effective.txt` — what `noah`'s *effective* permissions become and why
+4. Create a file inside as `emma` and show the default ACL was inherited
+5. Restore the mask to `rwx` and confirm `noah`'s effective permissions change back
+
+---
+
+### SECTION 4: SSH & Remote Access
+
+---
+
+**Task 9 — Override a Unit With a systemd Drop-In** *(echo)*
+
+Without editing the vendor-supplied unit file, override `sshd.service`:
+
+1. Add a drop-in so `sshd` restarts automatically 30 seconds after any failure
+2. Add a custom `Description` of `SSH Daemon (lab-tuned)`
+3. Verify the override is being read and identify the exact path of the file you created
+4. Record the output of `systemctl show sshd.service -p Restart -p RestartUSec -p Description` into `/root/sshd_override.txt`
+5. Demonstrate how you would discard all overrides for a unit (document the command in the same file — do **not** actually run it)
+
+---
+
 ### SECTION 5: Software Management
 
 ---
 
-**Task 17 — Repository Setup and Package Queries** *(echo)*
+**Task 10 — Repository Setup and Package Queries** *(echo)*
 
 1. Mount the RHEL 10 DVD (attached as `/dev/sr0`) persistently at `/mnt/dvd` (must not block boot if the disc is absent)
 2. Create a single repo file `/etc/yum.repos.d/lab3.repo` defining repo IDs `BaseOS` (baseurl `file:///mnt/dvd/BaseOS`) and `AppStream` (baseurl `file:///mnt/dvd/AppStream`), with `gpgcheck=1` using the key `/mnt/dvd/RPM-GPG-KEY-redhat-release`
@@ -297,7 +207,7 @@ Create `/srv/shared/data`, owned by `emma:research`, mode `2770`:
 
 ---
 
-**Task 18 — Transaction History and Rollback** *(echo)*
+**Task 11 — Transaction History and Rollback** *(echo)*
 
 1. Install the `tmux` package
 2. Display the transaction history and identify the ID of that installation `[/root/history_id.txt]`
@@ -308,7 +218,7 @@ Create `/srv/shared/data`, owned by `emma:research`, mode `2770`:
 
 ---
 
-**Task 19 — RPM-Level Operations** *(echo)*
+**Task 12 — RPM-Level Operations** *(echo)*
 
 1. Download — do not install — the `zsh` RPM into `/root/rpms/`
 2. Without installing it, list the files the package **would** install `[/root/rpm1.txt]`
@@ -319,11 +229,24 @@ Create `/srv/shared/data`, owned by `emma:research`, mode `2770`:
 
 ---
 
-### SECTION 6: Storage
+**Task 13 — Per-User Flatpak From the DVD** *(echo, as user `emma`)*
+
+1. As `root`, ensure `flatpak` is installed. Do **not** add any system-wide remote.
+2. As `emma`, with no `sudo`, configure a **per-user** remote named `dvd-user` with the URL `oci+http://127.0.0.1:1` (a placeholder: nothing listens there) and use it to install `org.mozilla.Thunderbird` from the Flatpak OCI images on the DVD at `/mnt/dvd/Flatpaks`. Thunderbird must go into emma's installation only, not the system one.
+3. Record the on-disk location of emma's Thunderbird install `[/home/emma/fp_location.txt]`
+4. List only the **runtimes** in emma's installation `[/home/emma/fp_runtimes.txt]`
+5. As `root`, list the **system-wide** installed apps, showing Thunderbird is not among them `[/root/fp_system.txt]`
+6. As `emma`, **disable** `dvd-user` without deleting it. Show that a plain remote listing no longer includes it, then list it with the option that does `[/home/emma/fp_disabled.txt]`
+7. Try to **delete** `dvd-user` while Thunderbird is still installed. Decline any prompt and capture the error `[/home/emma/fp_delete_error.txt]`
+8. Re-enable `dvd-user` and leave Thunderbird installed for grading
 
 ---
 
-**Task 20 — GPT Partitioning and Type Codes With `fdisk`** *(echo, `/dev/vdb`)*
+### SECTION 6: Storage — Partitions, LVM & Swap
+
+---
+
+**Task 14 — GPT Partitioning and Type Codes With `fdisk`** *(echo, `/dev/vdb`)*
 
 Exam 1 drove `fdisk` interactively and Exam 2 used `parted -s`. This time, use `fdisk` but focus on **partition type codes** and on capturing the layout in a machine-readable form.
 
@@ -336,7 +259,7 @@ Exam 1 drove `fdisk` interactively and Exam 2 used `parted -s`. This time, use `
 
 ---
 
-**Task 21 — Shrink a Logical Volume** *(echo, `/dev/vdb2` + `/dev/vdc`)*
+**Task 15 — Shrink a Logical Volume** *(echo, `/dev/vdb2` + `/dev/vdc`)*
 
 1. Create PVs on `/dev/vdb2` and `/dev/vdc`, and VG `vg_ex3` with an 8 MiB PE size
 2. Create LV `lv_shrink` of **4 GiB**, formatted **ext4**, mounted persistently at `/mnt/shrink`
@@ -347,7 +270,7 @@ Exam 1 drove `fdisk` interactively and Exam 2 used `parted -s`. This time, use `
 
 ---
 
-**Task 22 — Replace Swap Cleanly** *(foxtrot, `/dev/vdb`)*
+**Task 16 — Replace Swap Cleanly** *(foxtrot, `/dev/vdb`)*
 
 1. Record the current swap configuration `[/root/swap_before.txt]`
 2. Create a 1 GiB partition `/dev/vdb1` and format it as swap with the label `EX3SWAP`
@@ -358,7 +281,11 @@ Exam 1 drove `fdisk` interactively and Exam 2 used `parted -s`. This time, use `
 
 ---
 
-**Task 23 — Mount Options and Live Remount** *(foxtrot)*
+### SECTION 7: File Systems & NFS
+
+---
+
+**Task 17 — Mount Options and Live Remount** *(foxtrot)*
 
 1. Create a 2 GiB partition `/dev/vdb2`, format XFS, mount persistently at `/data/vault` with options `noexec,nosuid,nodev`
 2. Copy any executable binary into `/data/vault` and demonstrate it will not execute; record the error `[/root/noexec_proof.txt]`
@@ -368,7 +295,7 @@ Exam 1 drove `fdisk` interactively and Exam 2 used `parted -s`. This time, use `
 
 ---
 
-**Task 24 — Bind Mount in fstab** *(foxtrot)*
+**Task 18 — Bind Mount in fstab** *(foxtrot)*
 
 1. Create `/srv/appdata` containing a file `payload.txt`
 2. Create `/opt/app/data`
@@ -378,11 +305,7 @@ Exam 1 drove `fdisk` interactively and Exam 2 used `parted -s`. This time, use `
 
 ---
 
-### SECTION 7: NFS & AutoFS
-
----
-
-**Task 25 — NFS Server With a Diagnostic Step** *(foxtrot)*
+**Task 19 — NFS Server With a Diagnostic Step** *(foxtrot)*
 
 1. Install `nfs-utils`, create `/export/team` owned appropriately for group write access
 2. Export it read/write to `172.16.40.0/24`
@@ -393,9 +316,9 @@ Exam 1 drove `fdisk` interactively and Exam 2 used `parted -s`. This time, use `
 
 ---
 
-**Task 26 — AutoFS With an Indirect Map** *(echo)*
+**Task 20 — AutoFS With an Indirect Map** *(echo)*
 
-1. On `foxtrot`, export `/export/team` (from Task 25) to the lab subnet
+1. On `foxtrot`, export `/export/team` (from Task 19) to the lab subnet
 2. On `echo`, install `autofs` and configure an **indirect** map so `foxtrot:/export/team` mounts on demand at `/shares/team`
 3. Set the idle unmount timeout to `45` seconds
 4. Enable and start `autofs`
@@ -404,11 +327,23 @@ Exam 1 drove `fdisk` interactively and Exam 2 used `parted -s`. This time, use `
 
 ---
 
-### SECTION 8: Services, Logging, Time & Scheduling
+### SECTION 8: System Services, Logging & Time
 
 ---
 
-**Task 27 — Journal Filtering by Time and Field** *(echo)*
+**Task 21 — Diagnose and Repair a Failed Service** *(echo)*
+
+A service named `labdata.service` is enabled but fails to start.
+
+1. Determine that it failed and capture the reason — save the diagnostic output to `/root/labdata_diag.txt`
+2. Identify the specific missing dependency causing the failure
+3. Create the missing component so the service starts successfully. It must run continuously and write the current date to `/var/log/labdata.log` once per minute
+4. Ensure the service is running and starts automatically at boot
+5. Confirm it is active after a reboot
+
+---
+
+**Task 22 — Journal Filtering by Time and Field** *(echo)*
 
 Save each result to the indicated file:
 
@@ -421,7 +356,7 @@ Save each result to the indicated file:
 
 ---
 
-**Task 28 — Persistent Kernel Parameters** *(echo)*
+**Task 23 — Persistent Kernel Parameters** *(echo)*
 
 Using a drop-in file — do **not** edit `/etc/sysctl.conf`:
 
@@ -434,7 +369,7 @@ Using a drop-in file — do **not** edit `/etc/sysctl.conf`:
 
 ---
 
-**Task 29 — `at`, Access Control, and `/etc/cron.d`** *(echo)*
+**Task 24 — `at`, Access Control, and `/etc/cron.d`** *(echo)*
 
 1. Ensure `atd` is running. Schedule a job for 10 minutes from now that appends `at job ran` to `/var/log/at3.log`
 2. List the queue, then display the **contents** of that queued job `[/root/at_job.txt]`
@@ -445,7 +380,7 @@ Using a drop-in file — do **not** edit `/etc/sysctl.conf`:
 
 ---
 
-**Task 30 — Time Synchronization** *(both)*
+**Task 25 — Time Synchronization** *(both)*
 
 1. On `foxtrot`, configure `chrony` to serve time to `172.16.40.0/24` and open the firewall for NTP
 2. On `echo`, configure `chrony` to use **only** `foxtrot` as its time source
@@ -459,7 +394,7 @@ Using a drop-in file — do **not** edit `/etc/sysctl.conf`:
 
 ---
 
-**Task 31 — Script With Strict Mode and Exit Codes** *(echo)*
+**Task 26 — Script With Strict Mode and Exit Codes** *(echo)*
 
 Write `/usr/local/bin/diskwatch.sh`:
 
@@ -475,7 +410,7 @@ Write `/usr/local/bin/diskwatch.sh`:
 
 ---
 
-**Task 32 — Text Processing Report Script** *(echo)*
+**Task 27 — Text Processing Report Script** *(echo)*
 
 Write `/usr/local/bin/userreport.sh` that produces a report at `/var/log/userreport.txt` containing:
 
@@ -492,7 +427,19 @@ Write `/usr/local/bin/userreport.sh` that produces a report at `/var/log/userrep
 
 ---
 
-**Task 33 — Diagnose SELinux Violations From Scratch** *(echo)*
+**Task 28 — SELinux Contexts: `cp` vs `mv`** *(echo)*
+
+1. Create `/root/site_index.html` containing `Context Test`
+2. Record its SELinux context in `/root/context_report.txt`
+3. **Copy** it to `/var/www/html/copied.html`; record the resulting context
+4. **Move** a second identical file to `/var/www/html/moved.html`; record the resulting context
+5. Explain in the same report which operation produced the wrong context for httpd and why
+6. Fix the incorrect file using the policy-driven tool (not `chcon`)
+7. Copy a third file to `/var/www/html/preserved.html` in a way that **deliberately keeps** the source context, and note the option used
+
+---
+
+**Task 29 — Diagnose SELinux Violations From Scratch** *(echo)*
 
 `httpd` is installed and configured to serve `/srv/intranet` on port `8404`, but it does not work. You are **not** told what is wrong.
 
@@ -505,7 +452,7 @@ Write `/usr/local/bin/userreport.sh` that produces a report at `/var/log/userrep
 
 ---
 
-**Task 34 — Build and Install a Local Policy Module** *(echo)*
+**Task 30 — Build and Install a Local Policy Module** *(echo)*
 
 > Stretch task — beyond typical EX200 depth, but directly in service of "diagnose and address routine SELinux policy violations."
 
@@ -519,20 +466,73 @@ Write `/usr/local/bin/userreport.sh` that produces a report at `/var/log/userrep
 
 ---
 
-### SECTION 11: Flatpak
+### SECTION 11: Essential Tools — Redirection, grep, find, Archives & Docs
+
+> Exams 1 and 2 touch these objectives only lightly, mainly in Exam 1 T35 and Exam 2 T35. This section drills them in depth.
 
 ---
 
-**Task 35 — Per-User Flatpak From the DVD** *(echo, as user `emma`)*
+**Task 31 — Input/Output Redirection** *(echo)*
 
-1. As `root`, ensure `flatpak` is installed. Do **not** add any system-wide remote.
-2. As `emma`, with no `sudo`, configure a **per-user** remote named `dvd-user` with the URL `oci+http://127.0.0.1:1` (a placeholder: nothing listens there) and use it to install `org.mozilla.Thunderbird` from the Flatpak OCI images on the DVD at `/mnt/dvd/Flatpaks`. Thunderbird must go into emma's installation only, not the system one.
-3. Record the on-disk location of emma's Thunderbird install `[/home/emma/fp_location.txt]`
-4. List only the **runtimes** in emma's installation `[/home/emma/fp_runtimes.txt]`
-5. As `root`, list the **system-wide** installed apps, showing Thunderbird is not among them `[/root/fp_system.txt]`
-6. As `emma`, **disable** `dvd-user` without deleting it. Show that a plain remote listing no longer includes it, then list it with the option that does `[/home/emma/fp_disabled.txt]`
-7. Try to **delete** `dvd-user` while Thunderbird is still installed. Decline any prompt and capture the error `[/home/emma/fp_delete_error.txt]`
-8. Re-enable `dvd-user` and leave Thunderbird installed for grading
+Working in your home directory:
+
+1. Run `ls /etc /nonexistent` so that **stdout only** goes to `~/redir_out.txt` and **stderr only** goes to `~/redir_err.txt`
+2. Run the same command so that stdout **and** stderr both land in `~/redir_both.txt` in a single file
+3. Append the current date to `~/redir_out.txt` without truncating it
+4. Run `df -h` so the output is written to `~/df_report.txt` **and** displayed on your terminal at the same time
+5. Run `find /etc -name '*.conf'` discarding all error messages but keeping the results in `~/conf_list.txt`
+6. Use a here-document to create `~/notes.txt` containing three lines of your choice
+
+---
+
+**Task 32 — grep and Regular Expressions** *(echo)*
+
+Save each answer to the file named in brackets:
+
+1. Every line in `/etc/passwd` for a user with a UID of exactly four digits `[/root/g1.txt]`
+2. Every line in `/etc/ssh/sshd_config` that is **not** a comment and **not** blank `[/root/g2.txt]`
+3. A count (number only) of how many users use `/sbin/nologin` as their shell `[/root/g3.txt]`
+4. Every IPv4 address appearing anywhere in `/var/log/`, listed once each, printing **only the address** and not the whole line `[/root/g4.txt]`
+5. Every line in `/etc/services` beginning with `http` followed by any character other than `s` `[/root/g5.txt]`
+6. All files under `/etc` containing the case-insensitive string `selinux`, showing filename and line number `[/root/g6.txt]`
+
+---
+
+**Task 33 — Locating Files With `find`** *(echo)*
+
+Save results to the indicated files:
+
+1. All files under `/var` larger than 5 MB `[/root/f1.txt]`
+2. All files under `/etc` modified in the last 7 days `[/root/f2.txt]`
+3. All files anywhere under `/home` and `/srv` owned by user `emma` (create `emma` if needed) `[/root/f3.txt]`
+4. All directories under `/etc` with permissions exactly `0700` `[/root/f4.txt]`
+5. All `*.log` files under `/var/log` older than 3 days, copied — not moved — into `/root/oldlogs/` in a **single** `find` command
+6. All empty files under `/tmp`, deleted in a single command
+
+---
+
+**Task 34 — Archives and Compression** *(echo)*
+
+1. Create a **gzip**-compressed tar archive of `/etc/ssh` at `/root/ssh_backup.tar.gz`
+2. Create a **bzip2**-compressed tar archive of the same directory at `/root/ssh_backup.tar.bz2`
+3. Compare the two file sizes and record which is smaller in `/root/compression.txt`
+4. List the contents of the gzip archive **without extracting it**, saving the listing to `/root/archive_list.txt`
+5. Extract **only** `etc/ssh/sshd_config` from the gzip archive into `/root/restore/`
+6. Create an archive of `/var/log` at `/root/logs.tar.gz` that **excludes** everything under `/var/log/journal`
+7. Extract `/root/ssh_backup.tar.bz2` into `/root/restore_full/`, preserving permissions
+
+---
+
+**Task 35 — Use the System Documentation** *(echo)*
+
+No internet. Answer each using only on-system documentation, writing answers into `/root/docs_answers.txt` (one numbered line each):
+
+1. Which manual **section** documents the `passwd` **file format** (as opposed to the command)?
+2. Search all man pages for ones whose description mentions "partition table" — list the command names
+3. What `journalctl` option limits output to the current boot? Cite the man page you found it in
+4. Name any file under `/usr/share/doc/` that documents `chrony`, giving its full path
+5. Using `info`, name the top-level node listing for the `coreutils` documentation
+6. Which config file does `man 5 fstab` say is described, and what is the **sixth** field used for?
 
 ---
 
@@ -543,38 +543,38 @@ Write `/usr/local/bin/userreport.sh` that produces a report at `/var/log/userrep
 | 1  | Recover unbootable system (broken fstab)       |    ★    |     ✓     | [ ] |
 | 2  | One-shot boot to rescue.target via GRUB        |    ★    |     —     | [ ] |
 | 3  | Kernel args via `grubby`                     |    ★    |     ✓     | [ ] |
-| 4  | Diagnose + repair failed service               |    ★    |     ✓     | [ ] |
-| 5  | systemd drop-in override                       |    ★    |     ✓     | [ ] |
-| 6  | I/O redirection (stdout/stderr/tee/heredoc)    |    ★    |     —     | [ ] |
-| 7  | grep + regular expressions                     |    ★    |     —     | [ ] |
-| 8  | `find` with size/time/owner/perm/-exec       |    ★    |     —     | [ ] |
-| 9  | tar + gzip + bzip2, list/extract/exclude       |    ★    |     —     | [ ] |
-| 10 | System documentation lookups                   |    ★    |     —     | [ ] |
-| 11 | Users w/ custom skel + home relocation         |          |     ✓     | [ ] |
-| 12 | sudo Defaults (timeout, logfile, secure_path)  |    ★    |     ✓     | [ ] |
-| 13 | ACL mask + default inheritance                 |    ★    |     ✓     | [ ] |
-| 14 | SELinux context: cp vs mv                      |    ★    |     ✓     | [ ] |
-| 15 | Two nmcli profiles + resolution order          |    ★    |     ✓     | [ ] |
-| 16 | Firewalld port forward + masquerade            |    ★    |     ✓     | [ ] |
-| 17 | Repo w/ GPG + dnf provides/whatprovides/search |    ★    |     ✓     | [ ] |
-| 18 | `dnf history` undo / redo                    |    ★    |     —     | [ ] |
-| 19 | RPM query uninstalled + rpm2cpio extract       |    ★    |     —     | [ ] |
-| 20 | GPT type codes + `sfdisk` dump/backup        |    ★    |     ✓     | [ ] |
-| 21 | **Shrink** an ext4 LV                    |    ★    |     ✓     | [ ] |
-| 22 | Replace swap + remove original                 |    ★    |     ✓     | [ ] |
-| 23 | noexec proof + live remount ro/rw              |    ★    |     ✓     | [ ] |
-| 24 | Bind mount in fstab                            |    ★    |     ✓     | [ ] |
-| 25 | NFS server + exports diagnostic                |    ★    |     ✓     | [ ] |
-| 26 | AutoFS indirect map w/ 45s timeout             |          |     ✓     | [ ] |
-| 27 | journalctl time/field filtering + vacuum       |    ★    |     ✓     | [ ] |
-| 28 | Persistent sysctl drop-in                      |    ★    |     ✓     | [ ] |
-| 29 | at + at.allow + /etc/cron.d                    |    ★    |     ✓     | [ ] |
-| 30 | Chrony server/client + timezone                |          |     ✓     | [ ] |
-| 31 | Script w/ strict mode + exit codes             |    ★    |     —     | [ ] |
-| 32 | Text-processing report script                  |    ★    |     —     | [ ] |
-| 33 | **Diagnose** SELinux denials unaided     |    ★    |     ✓     | [ ] |
-| 34 | Build/install local policy module              |    ★    |     ✓     | [ ] |
-| 35 | Per-user Flatpak + remote disable/delete guard |    ★    |     ✓     | [ ] |
+| 4  | Two nmcli profiles + resolution order          |    ★    |     ✓     | [ ] |
+| 5  | Firewalld port forward + masquerade            |    ★    |     ✓     | [ ] |
+| 6  | Users w/ custom skel + home relocation         |          |     ✓     | [ ] |
+| 7  | sudo Defaults (timeout, logfile, secure_path)  |    ★    |     ✓     | [ ] |
+| 8  | ACL mask + default inheritance                 |    ★    |     ✓     | [ ] |
+| 9  | systemd drop-in override                       |    ★    |     ✓     | [ ] |
+| 10 | Repo w/ GPG + dnf provides/whatprovides/search |    ★    |     ✓     | [ ] |
+| 11 | `dnf history` undo / redo                    |    ★    |     —     | [ ] |
+| 12 | RPM query uninstalled + rpm2cpio extract       |    ★    |     —     | [ ] |
+| 13 | Per-user Flatpak + remote disable/delete guard |    ★    |     ✓     | [ ] |
+| 14 | GPT type codes + `sfdisk` dump/backup        |    ★    |     ✓     | [ ] |
+| 15 | **Shrink** an ext4 LV                    |    ★    |     ✓     | [ ] |
+| 16 | Replace swap + remove original                 |    ★    |     ✓     | [ ] |
+| 17 | noexec proof + live remount ro/rw              |    ★    |     ✓     | [ ] |
+| 18 | Bind mount in fstab                            |    ★    |     ✓     | [ ] |
+| 19 | NFS server + exports diagnostic                |    ★    |     ✓     | [ ] |
+| 20 | AutoFS indirect map w/ 45s timeout             |          |     ✓     | [ ] |
+| 21 | Diagnose + repair failed service               |    ★    |     ✓     | [ ] |
+| 22 | journalctl time/field filtering + vacuum       |    ★    |     ✓     | [ ] |
+| 23 | Persistent sysctl drop-in                      |    ★    |     ✓     | [ ] |
+| 24 | at + at.allow + /etc/cron.d                    |    ★    |     ✓     | [ ] |
+| 25 | Chrony server/client + timezone                |          |     ✓     | [ ] |
+| 26 | Script w/ strict mode + exit codes             |    ★    |     —     | [ ] |
+| 27 | Text-processing report script                  |    ★    |     —     | [ ] |
+| 28 | SELinux context: cp vs mv                      |    ★    |     ✓     | [ ] |
+| 29 | **Diagnose** SELinux denials unaided     |    ★    |     ✓     | [ ] |
+| 30 | Build/install local policy module              |    ★    |     ✓     | [ ] |
+| 31 | I/O redirection (stdout/stderr/tee/heredoc)    |    ★    |     —     | [ ] |
+| 32 | grep + regular expressions                     |    ★    |     —     | [ ] |
+| 33 | `find` with size/time/owner/perm/-exec       |    ★    |     —     | [ ] |
+| 34 | tar + gzip + bzip2, list/extract/exclude       |    ★    |     —     | [ ] |
+| 35 | System documentation lookups                   |    ★    |     —     | [ ] |
 
 **Score: ___ / 35**  ·  **Pass: 25 / 35**  ·  ★ = objective or scenario untested by Exams 1 & 2 (**26 of 35**)
 
@@ -600,49 +600,49 @@ echo "== Host: $(hostname -s) =="
 case "$(hostname -s)" in
   *echo*)
     chk "T3  kernel args applied"      "grep -q 'audit=1' /proc/cmdline && ! grep -q ' quiet' /proc/cmdline"
-    chk "T4  labdata.service active"   "systemctl is-active --quiet labdata.service"
-    chk "T5  sshd drop-in present"     "test -f /etc/systemd/system/sshd.service.d/override.conf"
-    chk "T5  RestartSec=30"            "systemctl show sshd -p RestartUSec | grep -q 30"
-    chk "T11 emma uid 3100"            "id -u emma | grep -qx 3100"
-    chk "T11 noah home relocated"      "getent passwd noah | grep -q /srv/homes/noah"
-    chk "T13 default ACL on share"     "getfacl /srv/shared/data 2>/dev/null | grep -q '^default:user:noah'"
-    chk "T15 lab3-static autoconnect"  "nmcli -g connection.autoconnect con show lab3-static | grep -qi yes"
-    chk "T15 IPv6 address configured"  "ip -6 addr show | grep -q 'fd10::21'"
-    chk "T20 partition backup saved"   "test -s /root/vdb-parttable.bak"
-    chk "T16 forward port 8888"        "firewall-cmd --list-forward-ports | grep -q 8888"
-    chk "T16 masquerade on"            "firewall-cmd --query-masquerade"
-    chk "T17 dvd mounted"              "findmnt /mnt/dvd"
-    chk "T17 repos enabled"            "dnf repolist 2>/dev/null | grep -qi appstream"
-    chk "T21 lv_shrink is 2G"          "lvs --noheadings -o lv_size vg_ex3/lv_shrink | grep -q '2\\.00g'"
-    chk "T21 /mnt/shrink mounted"      "findmnt /mnt/shrink"
-    chk "T26 autofs enabled"           "systemctl is-enabled --quiet autofs"
-    chk "T28 ip_forward=1"             "sysctl -n net.ipv4.ip_forward | grep -qx 1"
-    chk "T28 swappiness=20"            "sysctl -n vm.swappiness | grep -qx 20"
-    chk "T28 pid_max=65536"            "sysctl -n kernel.pid_max | grep -qx 65536"
-    chk "T28 drop-in not sysctl.conf"  "ls /etc/sysctl.d/*.conf >/dev/null 2>&1"
-    chk "T29 at.allow restricts"       "grep -qx emma /etc/at.allow"
-    chk "T29 cron.d job present"       "grep -q emma /etc/cron.d/labreport"
-    chk "T33 port 8404 labeled"        "semanage port -l | grep http_port_t | grep -q 8404"
-    chk "T33 intranet fcontext"        "ls -Zd /srv/intranet | grep -q httpd_sys_content_t"
-    chk "T33 httpd serving"            "curl -sf http://localhost:8404/ | grep -q 'Echo Intranet OK'"
-    chk "T34 labhttpd module loaded"   "semodule -l | grep -qx labhttpd"
-    chk "T35 Thunderbird per-user"     "test -d /home/emma/.local/share/flatpak/app/org.mozilla.Thunderbird"
-    chk "T35 not installed system-wide" "! flatpak --system list --app | grep -q Thunderbird"
-    chk "T35 dvd-user remote enabled"  "su - emma -c 'flatpak --user remotes' | grep -q dvd-user"
-    chk "T35 delete error captured"    "grep -q 'installed refs' /home/emma/fp_delete_error.txt"
+    chk "T4  lab3-static autoconnect"  "nmcli -g connection.autoconnect con show lab3-static | grep -qi yes"
+    chk "T4  IPv6 address configured"  "ip -6 addr show | grep -q 'fd10::21'"
+    chk "T5  forward port 8888"        "firewall-cmd --list-forward-ports | grep -q 8888"
+    chk "T5  masquerade on"            "firewall-cmd --query-masquerade"
+    chk "T6  emma uid 3100"            "id -u emma | grep -qx 3100"
+    chk "T6  noah home relocated"      "getent passwd noah | grep -q /srv/homes/noah"
+    chk "T8  default ACL on share"     "getfacl /srv/shared/data 2>/dev/null | grep -q '^default:user:noah'"
+    chk "T9  sshd drop-in present"     "test -f /etc/systemd/system/sshd.service.d/override.conf"
+    chk "T9  RestartSec=30"            "systemctl show sshd -p RestartUSec | grep -q 30"
+    chk "T10 dvd mounted"              "findmnt /mnt/dvd"
+    chk "T10 repos enabled"            "dnf repolist 2>/dev/null | grep -qi appstream"
+    chk "T13 Thunderbird per-user"     "test -d /home/emma/.local/share/flatpak/app/org.mozilla.Thunderbird"
+    chk "T13 not installed system-wide" "! flatpak --system list --app | grep -q Thunderbird"
+    chk "T13 dvd-user remote enabled"  "su - emma -c 'flatpak --user remotes' | grep -q dvd-user"
+    chk "T13 delete error captured"    "grep -q 'installed refs' /home/emma/fp_delete_error.txt"
+    chk "T14 partition backup saved"   "test -s /root/vdb-parttable.bak"
+    chk "T15 lv_shrink is 2G"          "lvs --noheadings -o lv_size vg_ex3/lv_shrink | grep -q '2\\.00g'"
+    chk "T15 /mnt/shrink mounted"      "findmnt /mnt/shrink"
+    chk "T20 autofs enabled"           "systemctl is-enabled --quiet autofs"
+    chk "T21 labdata.service active"   "systemctl is-active --quiet labdata.service"
+    chk "T23 ip_forward=1"             "sysctl -n net.ipv4.ip_forward | grep -qx 1"
+    chk "T23 swappiness=20"            "sysctl -n vm.swappiness | grep -qx 20"
+    chk "T23 pid_max=65536"            "sysctl -n kernel.pid_max | grep -qx 65536"
+    chk "T23 drop-in not sysctl.conf"  "ls /etc/sysctl.d/*.conf >/dev/null 2>&1"
+    chk "T24 at.allow restricts"       "grep -qx emma /etc/at.allow"
+    chk "T24 cron.d job present"       "grep -q emma /etc/cron.d/labreport"
+    chk "T29 port 8404 labeled"        "semanage port -l | grep http_port_t | grep -q 8404"
+    chk "T29 intranet fcontext"        "ls -Zd /srv/intranet | grep -q httpd_sys_content_t"
+    chk "T29 httpd serving"            "curl -sf http://localhost:8404/ | grep -q 'Echo Intranet OK'"
+    chk "T30 labhttpd module loaded"   "semodule -l | grep -qx labhttpd"
     ;;
   *foxtrot*)
-    chk "T15 static IPv4 .22"          "ip -4 addr show | grep -q '172.16.40.22'"
-    chk "T15 IPv6 address configured"  "ip -6 addr show | grep -q 'fd10::22'"
     chk "T1  boots clean / fstab sane" "mount -a"
-    chk "T22 EX3SWAP active"           "swapon --show=LABEL --noheadings | grep -q EX3SWAP"
-    chk "T22 priority 5"               "swapon --show=PRIO --noheadings | grep -q 5"
-    chk "T22 original swap gone"       "test \$(swapon --show --noheadings | wc -l) -eq 1"
-    chk "T23 /data/vault noexec"       "findmnt -no OPTIONS /data/vault | grep -q noexec"
-    chk "T24 bind mount active"        "findmnt /opt/app/data | grep -q srv/appdata"
-    chk "T25 nfs-server running"       "systemctl is-active --quiet nfs-server"
-    chk "T25 export present"           "exportfs -v | grep -q /export/team"
-    chk "T30 chrony serving subnet"    "grep -qE '^allow +172\\.16\\.40\\.0/24' /etc/chrony.conf"
+    chk "T4  static IPv4 .22"          "ip -4 addr show | grep -q '172.16.40.22'"
+    chk "T4  IPv6 address configured"  "ip -6 addr show | grep -q 'fd10::22'"
+    chk "T16 EX3SWAP active"           "swapon --show=LABEL --noheadings | grep -q EX3SWAP"
+    chk "T16 priority 5"               "swapon --show=PRIO --noheadings | grep -q 5"
+    chk "T16 original swap gone"       "test \$(swapon --show --noheadings | wc -l) -eq 1"
+    chk "T17 /data/vault noexec"       "findmnt -no OPTIONS /data/vault | grep -q noexec"
+    chk "T18 bind mount active"        "findmnt /opt/app/data | grep -q srv/appdata"
+    chk "T19 nfs-server running"       "systemctl is-active --quiet nfs-server"
+    chk "T19 export present"           "exportfs -v | grep -q /export/team"
+    chk "T25 chrony serving subnet"    "grep -qE '^allow +172\\.16\\.40\\.0/24' /etc/chrony.conf"
     ;;
 esac
 
@@ -659,7 +659,7 @@ echo "== $pass passed, $fail failed =="
 
 ---
 
-### Section 1 — Boot Failure, Recovery & Service Diagnosis
+### Section 1 — System Recovery & Boot Management
 
 **T1 — Recover an unbootable system**
 
@@ -699,254 +699,11 @@ sudo reboot
 cat /proc/cmdline | sudo tee /root/cmdline.txt
 ```
 
-**T4 — Failed service**
-
-```bash
-systemctl --failed    # lists every failed unit
-systemctl status labdata.service | sudo tee /root/labdata_diag.txt
-sudo journalctl -xeu labdata.service | sudo tee -a /root/labdata_diag.txt
-# status=203/EXEC only says the ExecStart binary could not run. Find which binary, then why:
-systemctl cat labdata.service | sudo tee -a /root/labdata_diag.txt        # ExecStart=/usr/local/sbin/labdata-collect --daemon
-ls -l /usr/local/sbin/labdata-collect 2>&1 | sudo tee -a /root/labdata_diag.txt
-# Reason: "No such file or directory", so the missing dependency is the binary itself
-
-sudo tee /usr/local/sbin/labdata-collect >/dev/null <<'EOF'
-#!/bin/bash
-while true; do
-    date >> /var/log/labdata.log
-    sleep 60
-done
-EOF
-sudo chmod +x /usr/local/sbin/labdata-collect
-sudo restorecon -v /usr/local/sbin/labdata-collect
-sudo systemctl daemon-reload
-sudo systemctl enable --now labdata.service
-systemctl is-active labdata.service
-```
-
-The unit passes `--daemon`; the script ignores unknown arguments, which is fine. `203/EXEC` always means "the binary named in ExecStart could not be executed" — missing, not executable, or bad interpreter.
-
-**T5 — Drop-in override**
-
-```bash
-sudo systemctl edit sshd.service
-```
-
-Creates `/etc/systemd/system/sshd.service.d/override.conf`:
-
-```ini
-[Unit]
-Description=SSH Daemon (lab-tuned)
-
-[Service]
-Restart=on-failure
-RestartSec=30
-```
-
-```bash
-sudo systemctl daemon-reload
-systemctl show sshd.service -p Restart -p RestartUSec -p Description > /root/sshd_override.txt
-echo "# To discard all overrides: systemctl revert sshd.service" >> /root/sshd_override.txt
-systemctl cat sshd.service      # shows vendor unit + drop-in and their paths
-```
-
-> Gotcha worth knowing: overriding a **list-valued** directive like `ExecStart=` requires clearing it first with an empty `ExecStart=` line, then setting the new value. Scalar directives like `Restart=` simply replace.
-
 ---
 
-### Section 2 — Essential Tools
+### Section 2 — Networking & Hostname
 
-**T6 — Redirection**
-
-```bash
-ls /etc /nonexistent > ~/redir_out.txt 2> ~/redir_err.txt
-ls /etc /nonexistent > ~/redir_both.txt 2>&1     # order matters
-date >> ~/redir_out.txt
-df -h | tee ~/df_report.txt
-find /etc -name '*.conf' 2>/dev/null > ~/conf_list.txt
-cat > ~/notes.txt <<'EOF'
-line one
-line two
-line three
-EOF
-```
-
-`> file 2>&1` works; `2>&1 > file` does **not** — the duplication happens before stdout is redirected. `&> file` is the bash shorthand.
-
-**T7 — grep and regex**
-
-```bash
-grep -E ':[0-9]{4}:' /etc/passwd > /root/g1.txt
-grep -vE '^\s*(#|$)' /etc/ssh/sshd_config > /root/g2.txt
-grep -c '/sbin/nologin$' /etc/passwd > /root/g3.txt
-grep -rhoE '([0-9]{1,3}\.){3}[0-9]{1,3}' /var/log/ 2>/dev/null | sort -u > /root/g4.txt
-grep -E '^http[^s]' /etc/services > /root/g5.txt
-grep -rin 'selinux' /etc/ 2>/dev/null > /root/g6.txt
-```
-
-Key pieces: `-E` for extended regex, `-o` prints only the match, `-h` suppresses filenames, `-c` counts, `-v` inverts, `-r` recurses, `-n` adds line numbers, `-i` ignores case. `[^s]` is "any character except s".
-
-**T8 — find**
-
-```bash
-find /var -type f -size +5M > /root/f1.txt
-find /etc -type f -mtime -7 > /root/f2.txt
-find /home /srv -user emma > /root/f3.txt
-find /etc -type d -perm 0700 > /root/f4.txt
-
-mkdir -p /root/oldlogs
-find /var/log -name '*.log' -mtime +3 -exec cp {} /root/oldlogs/ \;
-find /tmp -type f -empty -delete
-```
-
-`-perm 0700` = exactly those bits; `-perm -0700` = at least those bits; `-perm /0700` = any of them. `-exec ... \;` runs once per file, `-exec ... +` batches (faster, but the batching form puts filenames at the end so it doesn't suit `cp` to a destination without `-t`).
-
-**T9 — Archives**
-
-```bash
-tar czf /root/ssh_backup.tar.gz /etc/ssh
-tar cjf /root/ssh_backup.tar.bz2 /etc/ssh
-ls -l /root/ssh_backup.tar.* > /root/compression.txt   # bzip2 usually wins, but gzip is smaller here: /etc/ssh/moduli is repetitive and fills most of the archive
-tar tzf /root/ssh_backup.tar.gz > /root/archive_list.txt
-
-mkdir -p /root/restore
-tar xzf /root/ssh_backup.tar.gz -C /root/restore etc/ssh/sshd_config
-
-tar czf /root/logs.tar.gz --exclude='/var/log/journal' /var/log
-
-mkdir -p /root/restore_full
-tar xjpf /root/ssh_backup.tar.bz2 -C /root/restore_full
-```
-
-`c`=create, `x`=extract, `t`=list, `z`=gzip, `j`=bzip2, `J`=xz, `f`=file, `p`=preserve permissions, `-C`=change to directory. Paths inside the archive are relative (`etc/ssh/...`, no leading `/`) — that's why the single-file extraction omits the leading slash.
-
-**T10 — Documentation**
-
-```bash
-man -f passwd                     # 1. lists passwd (1) command and passwd (5) file format
-man man                           # 1. section table: 1 = commands, 5 = file formats
-man 5 passwd                      # 1. confirm: section 5 (file formats)
-man -k "partition table"          # 2. apropos — fdisk, sfdisk, cfdisk, parted, partprobe...
-man journalctl | grep -A3 '\-b'   # 3. -b / --boot, from man 1 journalctl
-ls /usr/share/doc/chrony/         # 4. e.g. /usr/share/doc/chrony/README
-dnf install -y info               # 5. minimal installs lack the info reader; needs the Task 17 repo
-info coreutils                    # 5. top node "GNU Coreutils"
-man 5 fstab                       # 6. describes /etc/fstab; 6th field = fsck pass order
-
-# The numbers are plain text: write all six lines in one here-document
-cat > /root/docs_answers.txt <<'EOF'
-1. Section 5 (man 5 passwd)
-2. fdisk, sfdisk, cfdisk, parted, partprobe
-3. -b / --boot, from man 1 journalctl
-4. /usr/share/doc/chrony/README
-5. GNU Coreutils
-6. /etc/fstab; the sixth field is the fsck pass order
-EOF
-```
-
-`man -k` is `apropos`; if it returns nothing, run `sudo mandb`. The sixth fstab field is the `fs_passno` — `0` = never check, `1` = root filesystem, `2` = other filesystems.
-
----
-
-### Section 3 — Users, Groups & Permissions
-
-**T11 — Skeleton and home relocation**
-
-```bash
-echo "Welcome to the EX200 lab" | sudo tee /etc/skel/lab_welcome.txt
-sudo mkdir -p /etc/skel/projects
-
-sudo groupadd -g 7000 research
-sudo useradd -u 3100 -g research emma
-sudo useradd -u 3101 -g research noah
-ls -a /home/emma /home/noah          # skeleton copied at creation time
-
-sudo useradd -u 3102 -d /opt/oscar -m oscar
-ls -a /opt/oscar
-
-sudo mkdir -p /srv/homes             # usermod -m does not create parent directories
-sudo usermod -d /srv/homes/noah -m noah
-getent passwd noah
-sudo semanage fcontext -a -e /home /srv/homes   # label /srv/homes like /home, or restorecon sets var_t
-sudo restorecon -Rv /srv/homes
-ls -Zd /srv/homes/noah               # user_home_dir_t
-```
-
-`-m` with `-d` **moves** the existing contents. Skeleton files are copied only at creation — editing `/etc/skel` later does not retroactively update existing users.
-
-**T12 — sudo Defaults**
-
-```bash
-sudo visudo -f /etc/sudoers.d/lab3_defaults
-```
-
-```
-Defaults:%research    timestamp_timeout=0
-Defaults              logfile="/var/log/sudo_lab.log"
-Defaults              secure_path="/usr/local/lab/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-
-%research   ALL=(ALL) ALL
-```
-
-```bash
-sudo visudo -cf /etc/sudoers.d/lab3_defaults
-sudo -l -U emma
-```
-
-Editing with `visudo -f` is the safe path — it syntax-checks before saving. `Defaults:%group` scopes a default to a group; `timestamp_timeout=0` forces a password on every invocation.
-
-**T13 — ACL mask**
-
-```bash
-sudo mkdir -p /srv/shared/data
-sudo chown emma:research /srv/shared/data
-sudo chmod 2770 /srv/shared/data
-
-sudo setfacl -m u:noah:rwx -m g:wheel:r-x /srv/shared/data
-sudo setfacl -d -m u:noah:rwx -d -m g:wheel:r-x /srv/shared/data
-
-sudo setfacl -m m::r-x /srv/shared/data
-getfacl /srv/shared/data > /root/acl_effective.txt
-echo "noah effective r-x: the r-x mask removes write from the rwx entry" >> /root/acl_effective.txt
-```
-
-`getfacl` now shows `user:noah:rwx  #effective:r-x`. The mask is the **ceiling** on every named user, named group, and the owning group — effective permission is the ACL entry ANDed with the mask, so `noah`'s write bit is masked off without his entry changing.
-
-```bash
-sudo -u emma touch /srv/shared/data/test.txt
-getfacl /srv/shared/data/test.txt      # inherited from the default ACL
-sudo setfacl -m m::rwx /srv/shared/data
-getfacl /srv/shared/data               # noah effective rwx again
-```
-
-**T14 — cp vs mv contexts**
-
-```bash
-echo "Context Test" > /root/site_index.html
-cp /root/site_index.html /root/site_index2.html
-cp /root/site_index.html /root/site_index3.html
-
-ls -Z /root/site_index.html      > /root/context_report.txt
-
-sudo cp /root/site_index.html /var/www/html/copied.html
-ls -Z /var/www/html/copied.html  >> /root/context_report.txt   # httpd_sys_content_t ✔
-
-sudo mv /root/site_index2.html /var/www/html/moved.html
-ls -Z /var/www/html/moved.html   >> /root/context_report.txt   # admin_home_t ✘
-
-sudo restorecon -v /var/www/html/moved.html
-
-sudo cp --preserve=context /root/site_index3.html /var/www/html/preserved.html
-ls -Z /var/www/html/preserved.html >> /root/context_report.txt
-```
-
-**`cp` creates a new inode**, so it inherits the *destination directory's* default context — correct for httpd. **`mv` preserves the inode and its label**, dragging `admin_home_t` along — httpd is denied. This is the single most common SELinux trap on the exam. `restorecon` reapplies the policy default; `chcon` sets a label that a relabel will later undo.
-
----
-
-### Section 4 — Networking
-
-**T15 — Two profiles**
+**T4 — Two profiles**
 
 ```bash
 nmcli device status                         # find the device name, e.g. enp1s0
@@ -1030,7 +787,7 @@ Bringing one profile up on a shared interface automatically brings the other dow
 >
 > **After using any of these, verify** with `nmcli -g ipv4.addresses,ipv4.method con show lab3-static` and `ip -br addr`.
 
-**T16 — Port forwarding**
+**T5 — Port forwarding**
 
 ```bash
 sudo dnf install -y httpd
@@ -1051,9 +808,112 @@ Masquerade is required when forwarding to a *different* host (`:toaddr=`); for a
 
 ---
 
+### Section 3 — Users, Groups & Permissions
+
+**T6 — Skeleton and home relocation**
+
+```bash
+echo "Welcome to the EX200 lab" | sudo tee /etc/skel/lab_welcome.txt
+sudo mkdir -p /etc/skel/projects
+
+sudo groupadd -g 7000 research
+sudo useradd -u 3100 -g research emma
+sudo useradd -u 3101 -g research noah
+ls -a /home/emma /home/noah          # skeleton copied at creation time
+
+sudo useradd -u 3102 -d /opt/oscar -m oscar
+ls -a /opt/oscar
+
+sudo mkdir -p /srv/homes             # usermod -m does not create parent directories
+sudo usermod -d /srv/homes/noah -m noah
+getent passwd noah
+sudo semanage fcontext -a -e /home /srv/homes   # label /srv/homes like /home, or restorecon sets var_t
+sudo restorecon -Rv /srv/homes
+ls -Zd /srv/homes/noah               # user_home_dir_t
+```
+
+`-m` with `-d` **moves** the existing contents. Skeleton files are copied only at creation — editing `/etc/skel` later does not retroactively update existing users.
+
+**T7 — sudo Defaults**
+
+```bash
+sudo visudo -f /etc/sudoers.d/lab3_defaults
+```
+
+```
+Defaults:%research    timestamp_timeout=0
+Defaults              logfile="/var/log/sudo_lab.log"
+Defaults              secure_path="/usr/local/lab/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+%research   ALL=(ALL) ALL
+```
+
+```bash
+sudo visudo -cf /etc/sudoers.d/lab3_defaults
+sudo -l -U emma
+```
+
+Editing with `visudo -f` is the safe path — it syntax-checks before saving. `Defaults:%group` scopes a default to a group; `timestamp_timeout=0` forces a password on every invocation.
+
+**T8 — ACL mask**
+
+```bash
+sudo mkdir -p /srv/shared/data
+sudo chown emma:research /srv/shared/data
+sudo chmod 2770 /srv/shared/data
+
+sudo setfacl -m u:noah:rwx -m g:wheel:r-x /srv/shared/data
+sudo setfacl -d -m u:noah:rwx -d -m g:wheel:r-x /srv/shared/data
+
+sudo setfacl -m m::r-x /srv/shared/data
+getfacl /srv/shared/data > /root/acl_effective.txt
+echo "noah effective r-x: the r-x mask removes write from the rwx entry" >> /root/acl_effective.txt
+```
+
+`getfacl` now shows `user:noah:rwx  #effective:r-x`. The mask is the **ceiling** on every named user, named group, and the owning group — effective permission is the ACL entry ANDed with the mask, so `noah`'s write bit is masked off without his entry changing.
+
+```bash
+sudo -u emma touch /srv/shared/data/test.txt
+getfacl /srv/shared/data/test.txt      # inherited from the default ACL
+sudo setfacl -m m::rwx /srv/shared/data
+getfacl /srv/shared/data               # noah effective rwx again
+```
+
+---
+
+### Section 4 — SSH & Remote Access
+
+**T9 — Drop-in override**
+
+```bash
+sudo systemctl edit sshd.service
+```
+
+Creates `/etc/systemd/system/sshd.service.d/override.conf`:
+
+```ini
+[Unit]
+Description=SSH Daemon (lab-tuned)
+
+[Service]
+Restart=on-failure
+RestartSec=30
+```
+
+```bash
+sudo systemctl daemon-reload
+systemctl show sshd.service -p Restart -p RestartUSec -p Description > /root/sshd_override.txt
+echo "# To discard all overrides: systemctl revert sshd.service" >> /root/sshd_override.txt
+systemctl cat sshd.service      # shows vendor unit + drop-in and their paths
+```
+
+> Gotcha worth knowing: overriding a **list-valued** directive like `ExecStart=` requires clearing it first with an empty `ExecStart=` line, then setting the new value. Scalar directives like `Restart=` simply replace.
+
+---
+
 ### Section 5 — Software Management
 
-**T17 — Repos and queries**
+**T10 — Repos and queries**
 
 ```bash
 sudo mkdir -p /mnt/dvd
@@ -1087,7 +947,7 @@ dnf search "network manager"     > /root/q4.txt
 
 `nofail` is what keeps a missing disc from dropping the machine to emergency mode — exactly the Task 1 failure mode. `dnf provides` searches repo metadata (works for uninstalled packages); `rpm -qf` only answers for files already on disk.
 
-**Foxtrot needs the repo too.** The task only names echo, but foxtrot has no other package source and Task 25 needs `nfs-utils`. The DVD is attached to foxtrot as `/dev/sr0`. On foxtrot:
+**Foxtrot needs the repo too.** The task only names echo, but foxtrot has no other package source and Task 19 needs `nfs-utils`. The DVD is attached to foxtrot as `/dev/sr0`. On foxtrot:
 
 ```bash
 sudo mkdir -p /mnt/dvd
@@ -1104,9 +964,9 @@ scp /etc/yum.repos.d/lab3.repo foxtrot:/tmp/
 ssh -t foxtrot 'sudo mv /tmp/lab3.repo /etc/yum.repos.d/ && sudo restorecon -v /etc/yum.repos.d/lab3.repo && dnf repolist'
 ```
 
-`mv` keeps the `/tmp` SELinux label, hence the `restorecon` (see Task 14). Or just recreate the file on foxtrot with the same heredoc.
+`mv` keeps the `/tmp` SELinux label, hence the `restorecon` (see Task 28). Or just recreate the file on foxtrot with the same heredoc.
 
-**T18 — History rollback**
+**T11 — History rollback**
 
 ```bash
 sudo dnf install -y tmux
@@ -1122,7 +982,7 @@ rpm -q tmux
 
 `undo` reverses a transaction (removing what it installed); `redo` re-applies it; `rollback <id>` reverts everything *after* that point.
 
-**T19 — RPM operations**
+**T12 — RPM operations**
 
 ```bash
 sudo dnf download --destdir /root/rpms zsh
@@ -1140,11 +1000,56 @@ rpm -V zsh                        # silence = unmodified
 
 `-p` makes any `rpm -q` operate on an uninstalled `.rpm` file. `rpm2cpio | cpio -idmv` extracts without installing; `rpm2archive` is the newer equivalent.
 
+**T13 — Per-user Flatpak, remote disable and delete guard**
+
+```bash
+# as root
+sudo dnf install -y flatpak
+flatpak --system remotes            # empty: leave it that way
+```
+
+```bash
+# as emma (su - emma), no sudo anywhere
+flatpak --user remote-add --if-not-exists --no-gpg-verify dvd-user oci+http://127.0.0.1:1
+flatpak --user install -y --sideload-repo=oci:/mnt/dvd/Flatpaks dvd-user org.mozilla.Thunderbird
+
+flatpak --user info --show-location org.mozilla.Thunderbird > ~/fp_location.txt
+flatpak --user list --runtime > ~/fp_runtimes.txt
+
+flatpak --user remote-modify --disable dvd-user
+flatpak --user remotes                                     # dvd-user is gone from this list
+flatpak --user remotes --show-disabled -d > ~/fp_disabled.txt
+
+echo n | flatpak --user remote-delete dvd-user 2> ~/fp_delete_error.txt
+cat ~/fp_delete_error.txt   # error: Can't remove remote 'dvd-user' with installed refs
+
+flatpak --user remote-modify --enable dvd-user
+```
+
+```bash
+# as root
+flatpak --system list --app > /root/fp_system.txt         # no Thunderbird
+```
+
+- **Installation scope:** `--user` writes to `~/.local/share/flatpak/` and needs no privileges.
+  `--system` (the default when run as root) writes to `/var/lib/flatpak/`. The location file
+  should show a path under `/home/emma/.local/share/flatpak/app/org.mozilla.Thunderbird/`.
+- **Runtime:** `com.redhat.Platform` lands in emma's installation as well, because the system
+  installation has no copy to share.
+- **Why the dummy remote URL:** the remote only gives flatpak a name to install from.
+  `--sideload-repo=oci:/mnt/dvd/Flatpaks` supplies the images. Exam 1 T15 explains why
+  `flatpak install oci:...` fails on the DVD's untagged images.
+- **Disabled vs deleted:** a disabled remote stays in the config but is hidden from
+  `flatpak remotes` until you add `--show-disabled`.
+- **Delete guard:** `remote-delete` refuses while refs installed from that remote remain.
+  It offers to remove them, `echo n` declines, and `--force` would orphan them.
+- **Undo:** `flatpak --user uninstall --all`, then `remote-delete`.
+
 ---
 
-### Section 6 — Storage
+### Section 6 — Storage — Partitions, LVM & Swap
 
-**T20 — fdisk, type codes, and a table backup**
+**T14 — fdisk, type codes, and a table backup**
 
 ```bash
 sudo fdisk /dev/vdb
@@ -1179,7 +1084,7 @@ echo '# Restore with: sudo sfdisk /dev/vdb < /root/vdb-parttable.bak' \
 >
 > **Why `fdisk` and not `gdisk`:** `fdisk` is part of `util-linux` and is present on every minimal install. `gdisk` ships in a separate package you would have to install first — a dependency you do not want to discover mid-exam on an offline system. `fdisk` has handled GPT natively for years, so there is nothing `gdisk` gives you here that you need.
 
-**T21 — Shrink an ext4 LV**
+**T15 — Shrink an ext4 LV**
 
 ```bash
 sudo pvcreate /dev/vdb2 /dev/vdc
@@ -1214,7 +1119,7 @@ EOF
 
 Always shrink the **filesystem before** the volume. `-r` does both in the right order; doing `lvreduce` alone on a full-size filesystem silently truncates it.
 
-**T22 — Replace swap**
+**T16 — Replace swap**
 
 ```bash
 swapon --show > /root/swap_before.txt
@@ -1259,7 +1164,11 @@ swapon --show > /root/swap_after.txt
 
 `mount -a` before you reboot is the habit worth building — a bad fstab edit here is precisely the Task 1 failure, and you already know how expensive that recovery is. Removing the swap *entry* is what makes it permanent; `swapoff` alone reverts at boot. Deleting the LV goes one step further: the installer put `rd.lvm.lv=rhel/swap` and a `resume=` argument (`resume=UUID=<swap UUID>` or `resume=/dev/mapper/rhel-swap`) on the kernel command line, and `mount -a` won't catch those. Leave `rd.lvm.lv` in and dracut logs `Failed to find logical volume "rhel/swap"`. Leave `resume=` in and boot hangs on `Job dev-disk-by\x2duuid-... (no limit)`, waiting forever for a device that no longer exists. To recover at GRUB, press `e`, delete both arguments, and boot with `Ctrl+x`. Then make the removal permanent with `grubby`. Either skip the `lvremove`, or run the `grubby --remove-args` step with it.
 
-**T23 — Mount options and remount**
+---
+
+### Section 7 — File Systems & NFS
+
+**T17 — Mount options and remount**
 
 ```bash
 sudo fdisk /dev/vdb                      # GPT: n → Enter → Enter → +2G → w
@@ -1284,7 +1193,7 @@ findmnt /data/vault > /root/mount_opts.txt
 
 `mount -o remount` changes options on a live mount without unmounting — useful when a filesystem is busy.
 
-**T24 — Bind mount**
+**T18 — Bind mount**
 
 ```bash
 sudo mkdir -p /srv/appdata /opt/app/data
@@ -1298,14 +1207,10 @@ sudo reboot
 
 Filesystem type is `none` and the option is `bind`. `mount --bind /srv/appdata /opt/app/data` is the ad-hoc equivalent.
 
----
-
-### Section 7 — NFS & AutoFS
-
-**T25 — NFS server with a diagnostic**
+**T19 — NFS server with a diagnostic**
 
 ```bash
-sudo dnf install -y nfs-utils        # needs foxtrot's repo (T17 foxtrot note)
+sudo dnf install -y nfs-utils        # needs foxtrot's repo (T10 foxtrot note)
 sudo mkdir -p /export/team
 sudo chown nobody:nobody /export/team
 sudo chmod 2775 /export/team
@@ -1328,7 +1233,7 @@ sudo exportfs -v > /root/exports_typo.txt
 
 With a space, `172.16.40.0/24` becomes a client with **default** options (`ro,root_squash`) and the parenthesised list becomes a *second* client entry matching everything — so the share silently goes read-only for the intended clients and world-readable. Remove the space and re-export.
 
-**T26 — AutoFS indirect map**
+**T20 — AutoFS indirect map**
 
 ```bash
 # echo
@@ -1346,9 +1251,36 @@ In an indirect map, the master map holds the **parent** directory and the map fi
 
 ---
 
-### Section 8 — Services, Logging, Time & Scheduling
+### Section 8 — System Services, Logging & Time
 
-**T27 — journalctl filtering**
+**T21 — Failed service**
+
+```bash
+systemctl --failed    # lists every failed unit
+systemctl status labdata.service | sudo tee /root/labdata_diag.txt
+sudo journalctl -xeu labdata.service | sudo tee -a /root/labdata_diag.txt
+# status=203/EXEC only says the ExecStart binary could not run. Find which binary, then why:
+systemctl cat labdata.service | sudo tee -a /root/labdata_diag.txt        # ExecStart=/usr/local/sbin/labdata-collect --daemon
+ls -l /usr/local/sbin/labdata-collect 2>&1 | sudo tee -a /root/labdata_diag.txt
+# Reason: "No such file or directory", so the missing dependency is the binary itself
+
+sudo tee /usr/local/sbin/labdata-collect >/dev/null <<'EOF'
+#!/bin/bash
+while true; do
+    date >> /var/log/labdata.log
+    sleep 60
+done
+EOF
+sudo chmod +x /usr/local/sbin/labdata-collect
+sudo restorecon -v /usr/local/sbin/labdata-collect
+sudo systemctl daemon-reload
+sudo systemctl enable --now labdata.service
+systemctl is-active labdata.service
+```
+
+The unit passes `--daemon`; the script ignores unknown arguments, which is fine. `203/EXEC` always means "the binary named in ExecStart could not be executed" — missing, not executable, or bad interpreter.
+
+**T22 — journalctl filtering**
 
 ```bash
 journalctl -b -u sshd                                   > /root/j1.txt
@@ -1370,7 +1302,7 @@ sudo systemctl restart systemd-journald
 
 `-u` matches the systemd unit; `_COMM=` matches the process name regardless of unit — different tools for different questions. Time strings accept `yesterday`, `-1h`, and `"YYYY-MM-DD HH:MM:SS"`.
 
-**T28 — Persistent sysctl**
+**T23 — Persistent sysctl**
 
 ```bash
 sudo tee /etc/sysctl.d/99-lab3.conf >/dev/null <<'EOF'
@@ -1386,7 +1318,7 @@ sudo reboot
 
 `sysctl --system` reloads every file in the drop-in directories in order; `-p <file>` loads just one. Files in `/etc/sysctl.d/` are read in lexical order, which is why the `99-` prefix wins.
 
-**T29 — at, at.allow, cron.d**
+**T24 — at, at.allow, cron.d**
 
 ```bash
 sudo systemctl enable --now atd
@@ -1418,7 +1350,7 @@ EOF
 
 If `/etc/at.allow` exists, only users listed in it may use `at` and `/etc/at.deny` is ignored entirely. `cron.allow`/`cron.deny` work the same way for cron.
 
-**T30 — Chrony**
+**T25 — Chrony**
 
 ```bash
 # foxtrot (server) - keep its existing pool line; it syncs upstream and serves the subnet
@@ -1442,9 +1374,9 @@ Foxtrot keeps its `pool` line, because a server that syncs upstream hands out mo
 
 ---
 
-### Section 9 — Scripting
+### Section 9 — Shell Scripting
 
-**T31 — diskwatch.sh**
+**T26 — diskwatch.sh**
 
 ```bash
 sudo tee /usr/local/bin/diskwatch.sh >/dev/null <<'EOF'
@@ -1501,7 +1433,7 @@ To force the CRITICAL path, fill a small mount, for example `fallocate -l 900M /
 
 With `set -e` a non-zero command aborts the script, so the `if ! findmnt` guard must wrap the test — a bare `findmnt` would kill the script before your custom exit code ran.
 
-**T32 — userreport.sh**
+**T27 — userreport.sh**
 
 ```bash
 sudo tee /usr/local/bin/userreport.sh >/dev/null <<'EOF'
@@ -1535,7 +1467,30 @@ Note the "no members" check reads field 4 of `/etc/group` — users whose *prima
 
 ### Section 10 — SELinux
 
-**T33 — Diagnose from scratch**
+**T28 — cp vs mv contexts**
+
+```bash
+echo "Context Test" > /root/site_index.html
+cp /root/site_index.html /root/site_index2.html
+cp /root/site_index.html /root/site_index3.html
+
+ls -Z /root/site_index.html      > /root/context_report.txt
+
+sudo cp /root/site_index.html /var/www/html/copied.html
+ls -Z /var/www/html/copied.html  >> /root/context_report.txt   # httpd_sys_content_t ✔
+
+sudo mv /root/site_index2.html /var/www/html/moved.html
+ls -Z /var/www/html/moved.html   >> /root/context_report.txt   # admin_home_t ✘
+
+sudo restorecon -v /var/www/html/moved.html
+
+sudo cp --preserve=context /root/site_index3.html /var/www/html/preserved.html
+ls -Z /var/www/html/preserved.html >> /root/context_report.txt
+```
+
+**`cp` creates a new inode**, so it inherits the *destination directory's* default context — correct for httpd. **`mv` preserves the inode and its label**, dragging `admin_home_t` along — httpd is denied. This is the single most common SELinux trap on the exam. `restorecon` reapplies the policy default; `chcon` sets a label that a relabel will later undo.
+
+**T29 — Diagnose from scratch**
 
 ```bash
 sudo systemctl start httpd            # fails
@@ -1571,7 +1526,7 @@ sudo reboot
 
 The lesson is matching fix to denial *type*: a `name_bind` denial on a port needs `semanage port`; a `read`/`getattr` denial on a file needs `semanage fcontext` + `restorecon`; a denial the policy already anticipates needs `setsebool -P`. `audit2why` tells you which of those three you're looking at.
 
-**T34 — Local policy module**
+**T30 — Local policy module**
 
 ```bash
 sudo getenforce                        # Enforcing
@@ -1609,58 +1564,103 @@ without weakening policy. Prefer, in order:
 EOF
 ```
 
-> **Leave the module installed.** Task step 5 asks you to confirm it appears in `semodule -l`, and the verification script checks for exactly that — removing it will fail the T34 check. If you want a clean policy afterwards, run `sudo semodule -r labhttpd` **after** you have scored the exam, not before.
+> **Leave the module installed.** Task step 5 asks you to confirm it appears in `semodule -l`, and the verification script checks for exactly that — removing it will fail the T30 check. If you want a clean policy afterwards, run `sudo semodule -r labhttpd` **after** you have scored the exam, not before.
 
 Never install an `audit2allow` module without reading the generated `.te` — it grants exactly what was denied, including anything an attacker triggered.
 
 ---
 
-### Section 11 — Flatpak
+### Section 11 — Essential Tools — Redirection, grep, find, Archives & Docs
 
-**T35 — Per-user Flatpak, remote disable and delete guard**
-
-```bash
-# as root
-sudo dnf install -y flatpak
-flatpak --system remotes            # empty: leave it that way
-```
+**T31 — Redirection**
 
 ```bash
-# as emma (su - emma), no sudo anywhere
-flatpak --user remote-add --if-not-exists --no-gpg-verify dvd-user oci+http://127.0.0.1:1
-flatpak --user install -y --sideload-repo=oci:/mnt/dvd/Flatpaks dvd-user org.mozilla.Thunderbird
-
-flatpak --user info --show-location org.mozilla.Thunderbird > ~/fp_location.txt
-flatpak --user list --runtime > ~/fp_runtimes.txt
-
-flatpak --user remote-modify --disable dvd-user
-flatpak --user remotes                                     # dvd-user is gone from this list
-flatpak --user remotes --show-disabled -d > ~/fp_disabled.txt
-
-echo n | flatpak --user remote-delete dvd-user 2> ~/fp_delete_error.txt
-cat ~/fp_delete_error.txt   # error: Can't remove remote 'dvd-user' with installed refs
-
-flatpak --user remote-modify --enable dvd-user
+ls /etc /nonexistent > ~/redir_out.txt 2> ~/redir_err.txt
+ls /etc /nonexistent > ~/redir_both.txt 2>&1     # order matters
+date >> ~/redir_out.txt
+df -h | tee ~/df_report.txt
+find /etc -name '*.conf' 2>/dev/null > ~/conf_list.txt
+cat > ~/notes.txt <<'EOF'
+line one
+line two
+line three
+EOF
 ```
+
+`> file 2>&1` works; `2>&1 > file` does **not** — the duplication happens before stdout is redirected. `&> file` is the bash shorthand.
+
+**T32 — grep and regex**
 
 ```bash
-# as root
-flatpak --system list --app > /root/fp_system.txt         # no Thunderbird
+grep -E ':[0-9]{4}:' /etc/passwd > /root/g1.txt
+grep -vE '^\s*(#|$)' /etc/ssh/sshd_config > /root/g2.txt
+grep -c '/sbin/nologin$' /etc/passwd > /root/g3.txt
+grep -rhoE '([0-9]{1,3}\.){3}[0-9]{1,3}' /var/log/ 2>/dev/null | sort -u > /root/g4.txt
+grep -E '^http[^s]' /etc/services > /root/g5.txt
+grep -rin 'selinux' /etc/ 2>/dev/null > /root/g6.txt
 ```
 
-- **Installation scope:** `--user` writes to `~/.local/share/flatpak/` and needs no privileges.
-  `--system` (the default when run as root) writes to `/var/lib/flatpak/`. The location file
-  should show a path under `/home/emma/.local/share/flatpak/app/org.mozilla.Thunderbird/`.
-- **Runtime:** `com.redhat.Platform` lands in emma's installation as well, because the system
-  installation has no copy to share.
-- **Why the dummy remote URL:** the remote only gives flatpak a name to install from.
-  `--sideload-repo=oci:/mnt/dvd/Flatpaks` supplies the images. Exam 1 T15 explains why
-  `flatpak install oci:...` fails on the DVD's untagged images.
-- **Disabled vs deleted:** a disabled remote stays in the config but is hidden from
-  `flatpak remotes` until you add `--show-disabled`.
-- **Delete guard:** `remote-delete` refuses while refs installed from that remote remain.
-  It offers to remove them, `echo n` declines, and `--force` would orphan them.
-- **Undo:** `flatpak --user uninstall --all`, then `remote-delete`.
+Key pieces: `-E` for extended regex, `-o` prints only the match, `-h` suppresses filenames, `-c` counts, `-v` inverts, `-r` recurses, `-n` adds line numbers, `-i` ignores case. `[^s]` is "any character except s".
+
+**T33 — find**
+
+```bash
+find /var -type f -size +5M > /root/f1.txt
+find /etc -type f -mtime -7 > /root/f2.txt
+find /home /srv -user emma > /root/f3.txt
+find /etc -type d -perm 0700 > /root/f4.txt
+
+mkdir -p /root/oldlogs
+find /var/log -name '*.log' -mtime +3 -exec cp {} /root/oldlogs/ \;
+find /tmp -type f -empty -delete
+```
+
+`-perm 0700` = exactly those bits; `-perm -0700` = at least those bits; `-perm /0700` = any of them. `-exec ... \;` runs once per file, `-exec ... +` batches (faster, but the batching form puts filenames at the end so it doesn't suit `cp` to a destination without `-t`).
+
+**T34 — Archives**
+
+```bash
+tar czf /root/ssh_backup.tar.gz /etc/ssh
+tar cjf /root/ssh_backup.tar.bz2 /etc/ssh
+ls -l /root/ssh_backup.tar.* > /root/compression.txt   # bzip2 usually wins, but gzip is smaller here: /etc/ssh/moduli is repetitive and fills most of the archive
+tar tzf /root/ssh_backup.tar.gz > /root/archive_list.txt
+
+mkdir -p /root/restore
+tar xzf /root/ssh_backup.tar.gz -C /root/restore etc/ssh/sshd_config
+
+tar czf /root/logs.tar.gz --exclude='/var/log/journal' /var/log
+
+mkdir -p /root/restore_full
+tar xjpf /root/ssh_backup.tar.bz2 -C /root/restore_full
+```
+
+`c`=create, `x`=extract, `t`=list, `z`=gzip, `j`=bzip2, `J`=xz, `f`=file, `p`=preserve permissions, `-C`=change to directory. Paths inside the archive are relative (`etc/ssh/...`, no leading `/`) — that's why the single-file extraction omits the leading slash.
+
+**T35 — Documentation**
+
+```bash
+man -f passwd                     # 1. lists passwd (1) command and passwd (5) file format
+man man                           # 1. section table: 1 = commands, 5 = file formats
+man 5 passwd                      # 1. confirm: section 5 (file formats)
+man -k "partition table"          # 2. apropos — fdisk, sfdisk, cfdisk, parted, partprobe...
+man journalctl | grep -A3 '\-b'   # 3. -b / --boot, from man 1 journalctl
+ls /usr/share/doc/chrony/         # 4. e.g. /usr/share/doc/chrony/README
+dnf install -y info               # 5. minimal installs lack the info reader; needs the Task 10 repo
+info coreutils                    # 5. top node "GNU Coreutils"
+man 5 fstab                       # 6. describes /etc/fstab; 6th field = fsck pass order
+
+# The numbers are plain text: write all six lines in one here-document
+cat > /root/docs_answers.txt <<'EOF'
+1. Section 5 (man 5 passwd)
+2. fdisk, sfdisk, cfdisk, parted, partprobe
+3. -b / --boot, from man 1 journalctl
+4. /usr/share/doc/chrony/README
+5. GNU Coreutils
+6. /etc/fstab; the sixth field is the fsck pass order
+EOF
+```
+
+`man -k` is `apropos`; if it returns nothing, run `sudo mandb`. The sixth fstab field is the `fs_passno` — `0` = never check, `1` = root filesystem, `2` = other filesystems.
 
 ---
 
@@ -1706,9 +1706,9 @@ The delayed exam date turns the biggest weakness in this practice set — that E
 
 **If a week gets eaten** (travel, work, family), collapse to this priority order:
 
-1. **Tasks 1, 4, 33** — recovery and diagnosis. Highest-value, least-practiced, and what turns a bad exam day around.
-2. **Section 2 (Tasks 6–10)** — six listed objectives the other exams only touch in a single task. Fast to complete, cheap to fix.
-3. **Tasks 14, 21, 22, 24** — the storage and SELinux traps most likely to cost you a whole task.
+1. **Tasks 1, 21, 29** — recovery and diagnosis. Highest-value, least-practiced, and what turns a bad exam day around.
+2. **Section 11 (Tasks 31–35)** — six listed objectives the other exams only touch in a single task. Fast to complete, cheap to fix.
+3. **Tasks 15, 16, 18, 28** — the storage and SELinux traps most likely to cost you a whole task.
 4. Everything else as reinforcement.
 
 ---
